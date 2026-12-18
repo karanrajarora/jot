@@ -237,7 +237,7 @@ button.cell:active{background:var(--card2)}
           <div class="grp2">
             <label class="cell">Fresh note when I return
               <select id="setResume">
-                <option value="0">Every time</option>
+                <option value="0">Every time (default)</option>
                 <option value="1">After 1 min</option>
                 <option value="5">After 5 min</option>
                 <option value="30">After 30 min</option>
@@ -269,6 +269,7 @@ button.cell:active{background:var(--card2)}
             <div class="cell">Space used<span class="v" id="stSize"></span></div>
           </div>
           <p class="foot">Notes live only in this app's storage on this iPhone. There is no account and no server. Nothing is ever deleted automatically. A note is removed only when you delete it, and that erases it from the device for good. Deleting the Home Screen icon or clearing website data also erases everything, so export a backup now and then (save it to Files or iCloud Drive).</p>
+          <p class="foot" id="ver" style="text-align:center;margin-top:18px"></p>
         </div>
       </div>
     </div>
@@ -288,9 +289,12 @@ const DAY = 864e5;
 
 /* ---------------------------------------------------------------- prefs */
 const PK = 'jot.prefs.v1';
-const prefs = Object.assign({ sort: 'modified', resume: 1, size: 17, lastBackup: 0, tipOff: false },
-  (() => { try { return JSON.parse(localStorage.getItem(PK) || '{}'); } catch { return {}; } })());
+const APP_VERSION = '6';
+const stored = (() => { try { return JSON.parse(localStorage.getItem(PK) || '{}'); } catch { return {}; } })();
+if (stored.v !== 2) { stored.resume = 0; stored.v = 2; } // v2: a fresh note every time you come back (old default was 1 min)
+const prefs = Object.assign({ sort: 'modified', resume: 0, size: 17, lastBackup: 0, tipOff: false, v: 2 }, stored);
 const savePrefs = () => { try { localStorage.setItem(PK, JSON.stringify(prefs)); } catch {} };
+savePrefs();
 
 /* -------------------------------------------------------------- storage */
 // IndexedDB on this device only. Falls back to localStorage if IndexedDB is unavailable.
@@ -605,6 +609,7 @@ list.addEventListener('click', e => {
 /* ------------------------------------------------------- settings sheet */
 let sheetOpen = false;
 function openSheet() {
+  $('#ver').textContent = 'Jot version ' + APP_VERSION;
   $('#setResume').value = String(prefs.resume); $('#setSize').value = String(prefs.size);
   $('#sheetWrap').hidden = false; sheetOpen = true; refreshStorage();
 }
@@ -668,8 +673,8 @@ $('#btnSheetDone').onclick = closeSheet;
 $('#sheetWrap').addEventListener('click', e => { if (e.target.id === 'sheetWrap') closeSheet(); });
 $('#setResume').onchange = e => { prefs.resume = +e.target.value; savePrefs(); };
 $('#setSize').onchange = e => { prefs.size = +e.target.value; savePrefs(); applySize(); };
-$('#btnExport').onclick = exportBackup;
-$('#btnImport').onclick = () => $('#fileImport').click();
+$('#btnExport').onclick = () => { busyUntil = Date.now() + 90000; exportBackup(); };
+$('#btnImport').onclick = () => { busyUntil = Date.now() + 90000; $('#fileImport').click(); };
 $('#fileImport').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) importBackup(f); };
 $('#tipX').onclick = () => { prefs.tipOff = true; savePrefs(); $('#tip').hidden = true; };
 document.addEventListener('keydown', e => {
@@ -689,14 +694,21 @@ document.addEventListener('touchend', e => {
   tx0 = null;
 }, { passive: true });
 
-// "fresh note when I come back"
-let hiddenAt = 0;
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { hiddenAt = Date.now(); flush(); return; }
-  if (!hiddenAt || prefs.resume < 0 || sheetOpen || app.classList.contains('open')) return;
-  if (Date.now() - hiddenAt >= prefs.resume * 60000) fresh(true);
-});
-addEventListener('pagehide', flush);
+// "fresh note when I come back": every time the app is hidden (swipe home / app switcher) and shown again
+let hiddenAt = 0, busyUntil = 0; // busyUntil: don't reset while a file picker / share sheet is open
+const goHidden = () => { if (!hiddenAt) hiddenAt = Date.now(); flush(); };
+function comeBack() {
+  const was = hiddenAt; hiddenAt = 0;
+  if (!was || prefs.resume < 0 || Date.now() < busyUntil) return;
+  if (Date.now() - was < prefs.resume * 60000) return;
+  closeMenu(); closeDrawer(); closeSheet();
+  if (!$('#cs').hidden) $('#csNo').click();
+  $('#q').value = ''; S.q = ''; $('#searchBox').classList.remove('has');
+  fresh(true);
+}
+document.addEventListener('visibilitychange', () => { document.hidden ? goHidden() : comeBack(); });
+addEventListener('pagehide', goHidden);
+addEventListener('pageshow', e => { if (e.persisted) comeBack(); });
 
 // fit: real iPhone follows the visible area (keyboard); wide screens show a 402x874 iPhone 16 Pro frame
 const vv = window.visualViewport;
