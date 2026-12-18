@@ -12,19 +12,22 @@
 <meta name="apple-mobile-web-app-title" content="Jot">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon-v8.png">
-<link rel="icon" type="image/png" href="icon-192-v8.png">
+<link rel="apple-touch-icon" id="appIcon" href="apple-touch-icon-blue-v9.png">
+<link rel="icon" type="image/png" id="favIcon" href="icon-192-blue-v9.png">
 <script>document.documentElement.classList.toggle('framed', innerWidth >= 520);</script>
 <style>
 :root{
   --bg:#000; --card:#1c1c1e; --card2:#2c2c2e; --sep:#38383a; --fill:rgba(118,118,128,.24);
-  --text:#fff; --dim:#8e8e93; --accent:#0a84ff; --sel:#10294a; --danger:#ff453a;
+  --text:#fff; --dim:#8e8e93; --accent:#0a84ff; --accent-rgb:10,132,255; --on-accent:#fff; --sel:#10294a; --danger:#ff453a; --note:var(--accent);
   --grid:linear-gradient(rgba(255,255,255,.075) 1px,transparent 1px) 0 0/20px 20px,linear-gradient(90deg,rgba(255,255,255,.075) 1px,transparent 1px) 0 0/20px 20px,#0e0e10;
   --fs:17px; --app-h:100dvh; --app-top:0px;
   --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
   --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro",Inter,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
 }
+html[data-theme=yellow]{--accent:#f0ff1a;--accent-rgb:240,255,26;--on-accent:#111;--sel:#2c3208}
+html[data-theme=orange]{--accent:#ff7a00;--accent-rgb:255,122,0;--on-accent:#fff;--sel:#3a1f06}
+html[data-tint=off]{--note:#fff}
 html.framed{--sat:54px;--sab:22px;--sal:0px;--sar:0px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#000;color:var(--text);overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%}
@@ -56,7 +59,7 @@ html.framed #app{position:absolute;inset:0;height:auto;top:0}
   padding-top:var(--sat);padding-left:var(--sal);box-shadow:none}
 #app.open #side{transform:none;box-shadow:12px 0 40px rgba(0,0,0,.6)}
 #app.open #scrim{opacity:1;pointer-events:auto}
-.side-top{display:flex;justify-content:flex-end;padding:2px 8px 0}
+.side-top{display:flex;justify-content:space-between;align-items:center;padding:2px 8px 0}
 .ibtn{width:44px;height:44px;display:grid;place-items:center;border-radius:22px;color:var(--accent)}
 .ibtn:active{opacity:.45}
 .ibtn .dot{position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--danger)}
@@ -74,20 +77,42 @@ html.framed #app{position:absolute;inset:0;height:auto;top:0}
 #list h2{font-size:20px;font-weight:700;margin:14px 16px 8px;display:flex;align-items:center;gap:6px}
 #list h2 svg{width:15px;height:15px;color:var(--accent);fill:var(--accent);stroke:none}
 .card{list-style:none;margin:0 16px 8px;padding:0;background:var(--card);border-radius:12px;overflow:hidden}
-.card li{position:relative;overflow:hidden;touch-action:pan-y}
+.card li{position:relative;overflow:hidden;touch-action:pan-y;-webkit-user-select:none;user-select:none}
 .card li+li::before{content:'';position:absolute;top:0;left:16px;right:0;height:.5px;background:var(--sep);z-index:3}
-.act{position:absolute;top:0;bottom:0;width:88px;color:#fff;font-weight:600;font-size:15px;display:grid;place-items:center}
-.act.pin{left:0;background:var(--accent)}
-.act.del{right:0;background:var(--danger)}
+.act{position:absolute;top:0;bottom:0;width:68px;color:#fff;font-weight:600;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.act svg{width:21px;height:21px;stroke-width:1.9}
+.act.pin{left:0;background:var(--accent);color:var(--on-accent)}
+.act.flag{left:68px;background:#ff9f0a}
+.act.hl{left:136px;background:#ffd60a;color:#1c1c1e}
+.act.del{right:0;width:88px;background:var(--danger);font-size:15px}
 .row{position:relative;z-index:2;display:block;width:100%;text-align:left;padding:10px 16px 11px;background:var(--card);transition:transform .25s cubic-bezier(.32,.72,0,1)}
+.row{touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.row.hl-on{background:#3a3210;box-shadow:inset 4px 0 0 #ffd60a}
 .row.sel{background:var(--sel)}
+.row .t svg.fl{width:13px;height:13px;color:#ff9f0a;fill:#ff9f0a;stroke:none}
+.ck{position:absolute;left:14px;top:50%;margin-top:-11px;width:22px;height:22px;border-radius:50%;border:1.5px solid #636366;z-index:4;display:none;pointer-events:none}
+#side.selecting .ck{display:block}
+li.on .ck{background:var(--accent);border-color:var(--accent)}
+li.on .ck::after{content:'';position:absolute;left:6px;top:2px;width:6px;height:11px;border:solid var(--on-accent);border-width:0 2px 2px 0;transform:rotate(45deg)}
+#side.selecting .row{padding-left:50px}
+.txtbtn{color:var(--accent);font-size:17px;padding:0 10px;height:44px;display:none}
+.txtbtn:active{opacity:.45}
+#side.selecting .txtbtn{display:block}
+#side.selecting #btnListMenu{display:none}
+#btnListMenu{margin-left:auto}
+#selBar{display:none;align-items:center;justify-content:space-between;padding:4px 16px calc(6px + var(--sab));border-top:.5px solid var(--sep);background:rgba(18,18,20,.92);min-height:52px}
+#side.selecting #selBar{display:flex}
+#side.selecting .side-bar{display:none}
+#selBar .ct{font-size:15px;color:var(--dim)}
+#btnSelDel{color:var(--danger);font-size:17px;font-weight:600;padding:0 4px;height:44px}
+#btnSelDel:disabled{opacity:.35}
 .row .t{display:flex;align-items:center;gap:6px;font-weight:600;font-size:17px;line-height:1.3;white-space:nowrap;overflow:hidden}
 .row .t span{overflow:hidden;text-overflow:ellipsis}
 .row .t svg{width:12px;height:12px;color:var(--dim);fill:var(--dim);stroke:none}
 .row .m{display:flex;gap:8px;margin-top:1px;font-size:15px;line-height:1.35;color:var(--dim)}
 .row .m .d{flex:none;color:#c7c7cc}
 .row .m .s{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-mark{background:rgba(10,132,255,.35);color:inherit;border-radius:3px;padding:0 1px}
+mark{background:rgba(var(--accent-rgb),.35);color:inherit;border-radius:3px;padding:0 1px}
 .empty{padding:60px 40px;text-align:center;color:var(--dim);font-size:15px;line-height:1.45}
 .side-bar{display:flex;align-items:center;justify-content:space-between;padding:4px 8px calc(2px + var(--sab));border-top:.5px solid var(--sep);background:rgba(18,18,20,.9)}
 .side-bar .ct{flex:1;text-align:center;font-size:12px;color:var(--dim);padding-left:44px}
@@ -104,10 +129,10 @@ mark{background:rgba(10,132,255,.35);color:inherit;border-radius:3px;padding:0 1
 #tip span{flex:1}
 #tip .x{color:var(--dim);font-size:20px;line-height:1;padding:0 4px}
 .stamp{text-align:center;font-size:12px;color:var(--dim);padding:6px 20px 2px}
-#ed{flex:1;min-height:0;width:100%;resize:none;border:0;outline:0;background:transparent;color:var(--text);caret-color:var(--accent);
+#ed{flex:1;min-height:0;width:100%;resize:none;border:0;outline:0;background:transparent;color:var(--note);caret-color:var(--accent);
   font-size:var(--fs);line-height:1.4;padding:8px 20px 20px;-webkit-appearance:none;border-radius:0}
 #ed::placeholder{color:#48484a}
-#ed::selection{background:rgba(10,132,255,.4)}
+#ed::selection{background:rgba(var(--accent-rgb),.4)}
 .tool{display:flex;align-items:center;justify-content:space-between;padding:2px 8px calc(2px + var(--sab));border-top:.5px solid var(--sep);background:rgba(18,18,20,.9)}
 #app.kb .tool{padding-bottom:2px}
 .tool .meta{flex:1;text-align:center;font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -142,6 +167,9 @@ mark{background:rgba(10,132,255,.35);color:inherit;border-radius:3px;padding:0 1
 #sheetWrap[hidden]{display:none}
 #sheet{width:100%;height:calc(100% - var(--sat) - 8px);background:var(--grid);border-radius:14px 14px 0 0;display:flex;flex-direction:column;overflow:hidden;animation:up .3s cubic-bezier(.32,.72,0,1)}
 .sh-head{display:flex;align-items:center;justify-content:space-between;padding:0 16px;height:56px;background:rgba(28,28,30,.95);border-bottom:.5px solid var(--sep);font-weight:600;font-size:17px}
+.sw3{display:flex;gap:14px}
+.sw3 button{width:30px;height:30px;border-radius:50%;border:2px solid transparent;box-shadow:inset 0 0 0 3px #1c1c1e}
+.sw3 button.on{border-color:#fff}
 .sh-head button{color:var(--accent);font-weight:600;min-width:60px;text-align:right}
 .sh-head i{min-width:60px}
 .sh-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 16px calc(24px + var(--sab))}
@@ -175,6 +203,8 @@ button.cell:active{background:var(--card2)}
 
     <aside id="side" aria-label="Notes list">
       <div class="side-top">
+        <button class="txtbtn" id="btnSelAll">Select All</button>
+        <button class="txtbtn" id="btnSelDone">Done</button>
         <button class="ibtn" id="btnListMenu" aria-label="List options">
           <i class="dot" id="backupDot" hidden></i>
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="12" r=".6" fill="currentColor"/><circle cx="12" cy="12" r=".6" fill="currentColor"/><circle cx="16" cy="12" r=".6" fill="currentColor"/></svg>
@@ -187,6 +217,7 @@ button.cell:active{background:var(--card2)}
         <button class="clr" id="qClear" aria-label="Clear search">&times;</button>
       </div>
       <div id="list"></div>
+      <div id="selBar"><span class="ct" id="selCt">Select notes</span><button id="btnSelDel" disabled>Delete</button></div>
       <div class="side-bar">
         <span class="ct" id="count">0 Notes</span>
         <button class="ibtn" id="btnNewSide" aria-label="New note">
@@ -233,6 +264,34 @@ button.cell:active{background:var(--card2)}
       <div id="sheet" role="dialog" aria-label="Settings">
         <div class="sh-head"><i></i><span>Settings</span><button id="btnSheetDone">Done</button></div>
         <div class="sh-body">
+          <p class="cap">Appearance</p>
+          <div class="grp2">
+            <div class="cell">Colour
+              <span class="sw3" id="swTheme">
+                <button data-th="blue" style="background:#0a84ff" aria-label="Blue"></button>
+                <button data-th="yellow" style="background:#f0ff1a" aria-label="Neon yellow"></button>
+                <button data-th="orange" style="background:#ff7a00" aria-label="Orange"></button>
+              </span>
+            </div>
+            <label class="cell">Text size
+              <select id="setSize">
+                <option value="14">Extra small</option>
+                <option value="16">Small</option>
+                <option value="17">Medium</option>
+                <option value="19">Large</option>
+                <option value="22">Extra large</option>
+                <option value="26">Huge</option>
+              </select>
+            </label>
+            <label class="cell">Note text colour
+              <select id="setTint">
+                <option value="on">Match colour</option>
+                <option value="off">White</option>
+              </select>
+            </label>
+          </div>
+          <p class="foot">The Home Screen icon colour is fixed when you add Jot to your Home Screen. To get a different icon colour, export a backup, remove the icon, open the link with ?theme=yellow, ?theme=orange or ?theme=blue at the end in Safari, add it to the Home Screen, then import your backup.</p>
+
           <p class="cap">Behaviour</p>
           <div class="grp2">
             <label class="cell">Fresh note when I return
@@ -242,14 +301,6 @@ button.cell:active{background:var(--card2)}
                 <option value="5">After 5 min</option>
                 <option value="30">After 30 min</option>
                 <option value="-1">Only on launch</option>
-              </select>
-            </label>
-            <label class="cell">Text size
-              <select id="setSize">
-                <option value="16">Small</option>
-                <option value="17">Medium</option>
-                <option value="19">Large</option>
-                <option value="22">Extra large</option>
               </select>
             </label>
           </div>
@@ -267,6 +318,7 @@ button.cell:active{background:var(--card2)}
             <div class="cell">Notes<span class="v" id="stCount"></span></div>
             <div class="cell">Persistent storage<span class="v" id="stPersist"></span></div>
             <div class="cell">Space used<span class="v" id="stSize"></span></div>
+            <div class="cell">Safety copy<span class="v" id="stMirror"></span></div>
           </div>
           <p class="foot">Notes live only in this app's storage on this iPhone. There is no account and no server. Nothing is ever deleted automatically. A note is removed only when you delete it, and that erases it from the device for good. Deleting the Home Screen icon or clearing website data also erases everything, so export a backup now and then (save it to Files or iCloud Drive).</p>
           <p class="foot" id="ver" style="text-align:center;margin-top:18px"></p>
@@ -289,10 +341,11 @@ const DAY = 864e5;
 
 /* ---------------------------------------------------------------- prefs */
 const PK = 'jot.prefs.v1';
-const APP_VERSION = '8';
+const APP_VERSION = '10';
 const stored = (() => { try { return JSON.parse(localStorage.getItem(PK) || '{}'); } catch { return {}; } })();
 if (stored.v !== 2) { stored.resume = 0; stored.v = 2; } // v2: a fresh note every time you come back (old default was 1 min)
-const prefs = Object.assign({ sort: 'modified', resume: 0, size: 17, lastBackup: 0, tipOff: false, v: 2 }, stored);
+const prefs = Object.assign({ sort: 'modified', resume: 0, size: 17, lastBackup: 0, tipOff: false, v: 2, theme: 'blue', tint: 'on' }, stored);
+{ const q = new URLSearchParams(location.search).get('theme'); if (['blue', 'yellow', 'orange'].includes(q)) prefs.theme = q; }
 const savePrefs = () => { try { localStorage.setItem(PK, JSON.stringify(prefs)); } catch {} };
 savePrefs();
 
@@ -305,7 +358,7 @@ const lsSave = a => { try { localStorage.setItem(LSK, JSON.stringify(a)); } catc
 const openDB = () => new Promise(res => {
   try {
     const r = indexedDB.open(DB, 1);
-    r.onupgradeneeded = () => r.result.createObjectStore(ST, { keyPath: 'id' });
+    r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains(ST)) r.result.createObjectStore(ST, { keyPath: 'id' }); };
     r.onsuccess = () => res(r.result);
     r.onerror = r.onblocked = () => res(null);
   } catch { res(null); }
@@ -316,16 +369,28 @@ const run = (mode, fn) => new Promise((res, rej) => {
 });
 const ready = openDB().then(db => { idb = db; }); // every store call waits for this
 const upsert = (a, n) => { const i = a.findIndex(x => x.id === n.id); i < 0 ? a.push(n) : a[i] = n; };
+// Safety copy: every note is also kept as its own localStorage entry (written instantly, deleted only when you delete).
+// If IndexedDB ever loses or lags behind a note, it is restored from here on the next launch.
+const MK = 'jot.n.';
+const mirrorPut = n => { try { localStorage.setItem(MK + n.id, JSON.stringify(n)); } catch {} };
+const mirrorDel = id => { try { localStorage.removeItem(MK + id); } catch {} };
+const mirrorAll = () => {
+  const out = [];
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(MK)) { try { const n = JSON.parse(localStorage.getItem(k)); if (n && typeof n.id === 'string' && typeof n.body === 'string') out.push(n); } catch {} } } } catch {}
+  return out;
+};
 const store = {
   all: async () => { await ready; return idb ? run('readonly', s => s.getAll()) : lsLoad(); },
-  put: async n => { await ready; if (idb) return run('readwrite', s => { s.put(n); }); const a = lsLoad(); upsert(a, n); lsSave(a); },
-  many: async ns => { await ready; if (idb) return run('readwrite', s => { ns.forEach(n => s.put(n)); }); const a = lsLoad(); ns.forEach(n => upsert(a, n)); lsSave(a); },
-  del: async id => { await ready; if (idb) return run('readwrite', s => { s.delete(id); }); lsSave(lsLoad().filter(x => x.id !== id)); },
+  put: async n => { mirrorPut(n); await ready; if (idb) return run('readwrite', s => { s.put(n); }); const a = lsLoad(); upsert(a, n); lsSave(a); },
+  many: async ns => { ns.forEach(mirrorPut); await ready; if (idb) return run('readwrite', s => { ns.forEach(n => s.put(n)); }); const a = lsLoad(); ns.forEach(n => upsert(a, n)); lsSave(a); },
+  delMany: async ids => { ids.forEach(mirrorDel); await ready; if (idb) return run('readwrite', s => { ids.forEach(id => s.delete(id)); }); const g = new Set(ids); lsSave(lsLoad().filter(x => !g.has(x.id))); },
+  del: async id => { mirrorDel(id); await ready; if (idb) return run('readwrite', s => { s.delete(id); }); lsSave(lsLoad().filter(x => x.id !== id)); },
 };
 
 /* ---------------------------------------------------------------- state */
-const S = { notes: new Map(), cur: null, sort: prefs.sort, q: '' };
-const blank = () => { const t = Date.now(); return { id: uid(), body: '', created: t, modified: t, pinned: false }; };
+const S = { notes: new Map(), cur: null, sort: prefs.sort, q: '', selecting: false, sel: new Set() };
+const blank = () => { const t = Date.now(); return { id: uid(), body: '', created: t, modified: t, pinned: false, flag: false, hl: false }; };
+const norm = x => ({ id: x.id, body: x.body, created: +x.created || Date.now(), modified: +x.modified || Date.now(), pinned: !!x.pinned, flag: !!x.flag, hl: !!x.hl });
 const isBlank = n => !n.body.trim();
 
 /* -------------------------------------------------------------- helpers */
@@ -416,17 +481,27 @@ function groupsOf(arr, terms) {
   map.forEach((v, k) => out.push({ t: k, n: v }));
   return out;
 }
+const FLAG_SVG = '<svg class="fl" viewBox="0 0 24 24"><path d="M5 2v20h2v-7h11l-2.5-5L18 5H7V2z"/></svg>';
+function actBtn(cls, key, icon, label) {
+  const b = document.createElement('button'); b.className = 'act ' + cls; b.dataset.a = key;
+  b.insertAdjacentHTML('beforeend', icon); const sp = document.createElement('span'); sp.textContent = label; b.append(sp); return b;
+}
 function makeRow(n, terms) {
-  const li = document.createElement('li'); li.dataset.id = n.id;
-  const pin = document.createElement('button'); pin.className = 'act pin'; pin.dataset.a = 'pin'; pin.textContent = n.pinned ? 'Unpin' : 'Pin';
-  const del = document.createElement('button'); del.className = 'act del'; del.dataset.a = 'del'; del.textContent = 'Delete';
-  const b = document.createElement('button'); b.className = 'row' + (S.cur && S.cur.id === n.id ? ' sel' : '');
+  const li = document.createElement('li'); li.dataset.id = n.id; if (S.sel.has(n.id)) li.classList.add('on');
+  const pin = actBtn('pin', 'pin', IC.pin, n.pinned ? 'Unpin' : 'Pin');
+  const flag = actBtn('flag', 'flag', IC.flag, n.flag ? 'Unflag' : 'Flag');
+  const hlB = actBtn('hl', 'hl', IC.mark, n.hl ? 'Clear' : 'Highlight');
+  const del = actBtn('del', 'del', '', 'Delete');
+  const b = document.createElement('button'); b.className = 'row' + (S.cur && S.cur.id === n.id ? ' sel' : '') + (n.hl ? ' hl-on' : '');
   const t = document.createElement('div'); t.className = 't';
   const ts = document.createElement('span'); ts.append(hl(titleOf(n), terms)); t.append(ts);
+  if (n.flag) t.insertAdjacentHTML('beforeend', FLAG_SVG);
   const m = document.createElement('div'); m.className = 'm';
   const d = document.createElement('span'); d.className = 'd'; d.textContent = fmtRow(S.sort === 'created' ? n.created : n.modified);
-  const s = document.createElement('span'); s.className = 's'; s.append(hl(snippetOf(n, terms), terms));
-  m.append(d, s); b.append(t, m); li.append(pin, del, b);
+  const sn = document.createElement('span'); sn.className = 's'; sn.append(hl(snippetOf(n, terms), terms));
+  m.append(d, sn); b.append(t, m);
+  const ck = document.createElement('i'); ck.className = 'ck';
+  li.append(pin, flag, hlB, del, b, ck);
   return li;
 }
 let listDirty = true;
@@ -467,6 +542,7 @@ function touch() {
   const n = S.cur; if (!n) return;
   n.body = ed.value; n.modified = Date.now(); dirty = true;
   if (!isBlank(n)) S.notes.set(n.id, n);
+  if (S.notes.has(n.id)) mirrorPut(n); // instant safety copy on every keystroke
   clearTimeout(saveT); saveT = setTimeout(flush, 450);
   renderMeta();
 }
@@ -503,6 +579,8 @@ async function deleteNote(n) {
   renderList(); if (!$('#sheetWrap').hidden) refreshStorage(); updateBackupDot();
 }
 function togglePin(n) { n.pinned = !n.pinned; store.put(n); renderList(); toast(n.pinned ? 'Pinned' : 'Unpinned'); }
+function toggleFlag(n) { n.flag = !n.flag; store.put(n); renderList(); toast(n.flag ? 'Flagged' : 'Flag removed'); }
+function toggleHl(n) { n.hl = !n.hl; store.put(n); renderList(); toast(n.hl ? 'Highlighted' : 'Highlight removed'); }
 async function copyText(t) {
   try { await navigator.clipboard.writeText(t); }
   catch { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); try { document.execCommand('copy'); } catch {} a.remove(); }
@@ -516,6 +594,9 @@ async function shareCur() {
 /* ------------------------------------------------------------- popover */
 const IC = {
   pin: '<svg viewBox="0 0 24 24"><path d="M12 17v5M9 3h6l-1 7 3 3v2H7v-2l3-3z"/></svg>',
+  flag: '<svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h12l-2.5 4.5L17 13H5"/></svg>',
+  mark: '<svg viewBox="0 0 24 24"><path d="m9 15 8-8 3 3-8 8H9z"/><path d="M4 21h8"/></svg>',
+  select: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>',
   copy: '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>',
   trash: '<svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/></svg>',
   gear: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>',
@@ -544,11 +625,13 @@ function mainMenu() {
   const n = S.cur, saved = S.notes.has(n.id);
   showMenu($('#btnMore'), [
     { label: n.pinned ? 'Unpin Note' : 'Pin Note', icon: IC.pin, fn: () => togglePin(n), off: !saved },
+    { label: n.flag ? 'Remove Flag' : 'Flag Note', icon: IC.flag, fn: () => toggleFlag(n), off: !saved },
+    { label: n.hl ? 'Remove Highlight' : 'Highlight Note', icon: IC.mark, fn: () => toggleHl(n), off: !saved },
     { label: 'Copy Text', icon: IC.copy, fn: () => copyText(n.body), off: !saved },
     { sep: 1 },
     { label: 'Delete', icon: IC.trash, fn: () => deleteNote(n), danger: true, off: !saved },
     { sep: 1 },
-    { label: 'Settings & Backup', icon: IC.gear, fn: openSheet },
+    { label: 'Colour, Text Size & Backup', icon: IC.gear, fn: openSheet },
   ]);
 }
 function listMenu() {
@@ -558,59 +641,88 @@ function listMenu() {
     { label: 'Date Created', check: S.sort === 'created', fn: set('created') },
     { label: 'Title', check: S.sort === 'title', fn: set('title') },
     { sep: 1 },
-    { label: 'Settings & Backup', icon: IC.gear, fn: openSheet },
+    { label: 'Select Notes', icon: IC.select, fn: enterSelect, off: !S.notes.size },
+    { label: 'Colour, Text Size & Backup', icon: IC.gear, fn: openSheet },
   ]);
 }
 
 /* --------------------------------------------------------------- drawer */
 function openDrawer() { flush(); ed.blur(); renderList(); app.classList.add('open'); }
-function closeDrawer() { app.classList.remove('open'); resetRows(); }
+function closeDrawer() { if (S.selecting) exitSelect(); app.classList.remove('open'); resetRows(); }
 
 /* --------------------------------------------------- swipe actions on rows */
-const SW = 88; let sw = null, swipeAt = 0;
+// Pointer events + touch-action:pan-y: vertical drags scroll the list, horizontal drags move the row (works on iOS Safari).
+// Swipe left -> Delete.  Swipe right -> Pin / Flag / Highlight.
+const LW = 204, RW = 88; let sw = null, swipeAt = 0;
 function resetRows(except) {
   list.querySelectorAll('.row.sw').forEach(r => { if (r !== except) { r.style.transform = ''; r.dataset.x = 0; r.classList.remove('sw'); } });
 }
-list.addEventListener('touchstart', e => {
+list.addEventListener('pointerdown', e => {
+  if (S.selecting || (e.pointerType === 'mouse' && e.button !== 0)) return;
   const row = e.target.closest('.row'); resetRows(row);
-  if (!row || e.touches.length > 1) { sw = null; return; }
-  const t = e.touches[0];
-  sw = { row, x: t.clientX, y: t.clientY, base: row.classList.contains('sw') ? (+row.dataset.x || 0) : 0, lock: null, dx: 0 };
-}, { passive: true });
-list.addEventListener('touchmove', e => {
-  if (!sw) return;
-  const t = e.touches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y;
+  if (!row) { sw = null; return; }
+  sw = { id: e.pointerId, row, x: e.clientX, y: e.clientY, base: row.classList.contains('sw') ? (+row.dataset.x || 0) : 0, lock: false, dx: 0 };
+});
+list.addEventListener('pointermove', e => {
+  if (!sw || e.pointerId !== sw.id) return;
+  const dx = e.clientX - sw.x, dy = e.clientY - sw.y;
   if (!sw.lock) {
-    if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.2) { sw.lock = 'x'; sw.row.style.transition = 'none'; }
-    else if (Math.abs(dy) > 8) { sw = null; return; } else return;
+    if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) { sw.lock = true; sw.row.style.transition = 'none'; try { sw.row.setPointerCapture(e.pointerId); } catch {} }
+    else return;
   }
-  e.preventDefault();
-  const x = Math.max(-SW - 24, Math.min(SW + 24, sw.base + dx)); sw.dx = x;
+  const x = Math.max(-RW - 28, Math.min(LW + 28, sw.base + dx)); sw.dx = x;
   sw.row.style.transform = `translateX(${x}px)`; sw.row.classList.add('sw');
-}, { passive: false });
-list.addEventListener('touchend', () => {
-  if (!sw) return; const r = sw.row; r.style.transition = '';
-  if (sw.lock === 'x') {
-    swipeAt = Date.now(); const x = sw.dx, to = x < -SW / 2 ? -SW : x > SW / 2 ? SW : 0;
+});
+function endSwipe(e) {
+  if (!sw || (e && e.pointerId !== sw.id)) return;
+  const r = sw.row; r.style.transition = '';
+  if (sw.lock) {
+    swipeAt = Date.now(); const x = sw.dx, to = x < -RW * .45 ? -RW : x > LW * .4 ? LW : 0;
     r.style.transform = to ? `translateX(${to}px)` : ''; r.dataset.x = to; r.classList.toggle('sw', !!to);
   }
   sw = null;
-});
+}
+list.addEventListener('pointerup', endSwipe);
+list.addEventListener('pointercancel', endSwipe);
 list.addEventListener('click', e => {
   if (Date.now() - swipeAt < 350) return;
   const li = e.target.closest('li[data-id]'); if (!li) return;
-  const a = e.target.closest('.act'), n = S.notes.get(li.dataset.id);
-  if (a) { if (a.dataset.a === 'del') deleteNote(n); else togglePin(n); return; }
+  const n = S.notes.get(li.dataset.id); if (!n) return;
+  if (S.selecting) { toggleSel(n.id, li); return; }
+  const a = e.target.closest('.act');
+  if (a) { const k = a.dataset.a; if (k === 'del') deleteNote(n); else if (k === 'pin') togglePin(n); else if (k === 'flag') toggleFlag(n); else toggleHl(n); return; }
   const row = e.target.closest('.row');
   if (row && row.classList.contains('sw')) { resetRows(); return; }
   openNote(li.dataset.id);
 });
 
+/* --------------------------------------------------------- select + bulk delete */
+function enterSelect() { S.selecting = true; S.sel.clear(); resetRows(); $('#side').classList.add('selecting'); renderList(); updSel(); }
+function exitSelect() { S.selecting = false; S.sel.clear(); $('#side').classList.remove('selecting'); renderList(); }
+function toggleSel(id, li) { S.sel.has(id) ? S.sel.delete(id) : S.sel.add(id); li.classList.toggle('on', S.sel.has(id)); updSel(); }
+function updSel() {
+  const k = S.sel.size, { arr } = visible(), all = arr.length > 0 && arr.every(n => S.sel.has(n.id));
+  $('#selCt').textContent = k ? `${k} selected` : 'Select notes';
+  $('#btnSelDel').disabled = !k; $('#btnSelDel').textContent = k ? `Delete (${k})` : 'Delete';
+  $('#btnSelAll').textContent = all ? 'Deselect All' : 'Select All';
+}
+async function bulkDelete() {
+  const ids = [...S.sel].filter(id => S.notes.has(id)); if (!ids.length) return;
+  const pl = ids.length === 1 ? '' : 's';
+  const ok = await ask(`This permanently deletes ${ids.length} note${pl} from this iPhone. It cannot be recovered.`, `Delete ${ids.length} Note${pl}`);
+  if (!ok) return;
+  const wasCur = S.cur && ids.includes(S.cur.id);
+  ids.forEach(id => S.notes.delete(id));
+  if (wasCur) { clearTimeout(saveT); dirty = false; show(blank(), false); }
+  store.delMany(ids).then(() => toast(`${ids.length} note${pl} deleted`)).catch(() => toast('Could not delete: storage error'));
+  exitSelect(); if (!$('#sheetWrap').hidden) refreshStorage(); updateBackupDot();
+}
+
 /* ------------------------------------------------------- settings sheet */
 let sheetOpen = false;
 function openSheet() {
   $('#ver').textContent = 'Jot version ' + APP_VERSION;
-  $('#setResume').value = String(prefs.resume); $('#setSize').value = String(prefs.size);
+  $('#setResume').value = String(prefs.resume); $('#setSize').value = String(prefs.size); $('#setTint').value = prefs.tint;
   $('#sheetWrap').hidden = false; sheetOpen = true; refreshStorage();
 }
 function closeSheet() { $('#sheetWrap').hidden = true; sheetOpen = false; }
@@ -621,6 +733,7 @@ async function refreshStorage() {
   const bytes = [...S.notes.values()].reduce((a, n) => a + n.body.length * 2, 0);
   $('#stSize').textContent = bytes < 1024 ? bytes + ' B' : bytes < 1048576 ? (bytes / 1024).toFixed(1) + ' KB' : (bytes / 1048576).toFixed(1) + ' MB';
   $('#stPersist').textContent = p;
+  $('#stMirror').textContent = `${mirrorAll().length} of ${S.notes.size}`;
   $('#backupInfo').textContent = prefs.lastBackup ? `Last backup: ${new Date(prefs.lastBackup).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}` : 'No backup yet. Export saves one .json file you can keep in Files or iCloud Drive.';
   updateBackupDot();
 }
@@ -644,7 +757,7 @@ async function importBackup(file) {
   const add = [];
   arr.forEach(x => {
     if (!x || typeof x.id !== 'string' || typeof x.body !== 'string') return;
-    const n = { id: x.id, body: x.body, created: +x.created || Date.now(), modified: +x.modified || Date.now(), pinned: !!x.pinned };
+    const n = norm(x);
     if (isBlank(n)) return;
     const have = S.notes.get(n.id);
     if (!have || n.modified > have.modified) add.push(n);
@@ -667,8 +780,11 @@ $('#btnTrash').onclick = () => deleteNote(S.cur);
 $('#btnMore').onclick = e => { e.stopPropagation(); menu.hidden ? mainMenu() : closeMenu(); };
 $('#btnListMenu').onclick = e => { e.stopPropagation(); menu.hidden ? listMenu() : closeMenu(); };
 document.addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target)) closeMenu(); });
-$('#q').addEventListener('input', e => { S.q = e.target.value; $('#searchBox').classList.toggle('has', !!S.q); renderList(); });
+$('#q').addEventListener('input', e => { S.q = e.target.value; $('#searchBox').classList.toggle('has', !!S.q); renderList(); if (S.selecting) updSel(); });
 $('#qClear').onclick = () => { $('#q').value = ''; S.q = ''; $('#searchBox').classList.remove('has'); renderList(); $('#q').focus(); };
+$('#btnSelDone').onclick = exitSelect;
+$('#btnSelAll').onclick = () => { const { arr } = visible(), all = arr.length > 0 && arr.every(n => S.sel.has(n.id)); arr.forEach(n => all ? S.sel.delete(n.id) : S.sel.add(n.id)); renderList(); updSel(); };
+$('#btnSelDel').onclick = bulkDelete;
 $('#btnSheetDone').onclick = closeSheet;
 $('#sheetWrap').addEventListener('click', e => { if (e.target.id === 'sheetWrap') closeSheet(); });
 $('#setResume').onchange = e => { prefs.resume = +e.target.value; savePrefs(); };
@@ -681,6 +797,13 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { if (!$('#cs').hidden) $('#csNo').click(); else if (sheetOpen) closeSheet(); else if (!menu.hidden) closeMenu(); else closeDrawer(); }
 });
 function applySize() { root.style.setProperty('--fs', prefs.size + 'px'); }
+function applyTheme() {
+  root.dataset.theme = prefs.theme; root.dataset.tint = prefs.tint;
+  $('#appIcon').href = `apple-touch-icon-${prefs.theme}-v9.png`; $('#favIcon').href = `icon-192-${prefs.theme}-v9.png`;
+  document.querySelectorAll('#swTheme button').forEach(b => b.classList.toggle('on', b.dataset.th === prefs.theme));
+}
+document.querySelectorAll('#swTheme button').forEach(b => b.onclick = () => { prefs.theme = b.dataset.th; savePrefs(); applyTheme(); });
+$('#setTint').onchange = e => { prefs.tint = e.target.value; savePrefs(); applyTheme(); };
 
 // edge-swipe from the left edge opens the sidebar; swipe left closes it
 let tx0 = null, ty0 = 0;
@@ -746,14 +869,21 @@ const clock = () => { $('#fclock').textContent = new Date().toLocaleTimeString([
 
 /* ----------------------------------------------------------------- init */
 (async function init() {
-  applySize(); fit(); clock(); setInterval(clock, 30000);
+  applySize(); applyTheme(); fit(); clock(); setInterval(clock, 30000);
   const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   $('#tip').hidden = standalone || !ios || prefs.tipOff;
   show(blank(), true); armKb(); // fresh note immediately, even before storage has loaded
   try {
-    (await store.all()).forEach(n => { if (n && typeof n.id === 'string' && typeof n.body === 'string') S.notes.set(n.id, { id: n.id, body: n.body, created: +n.created || Date.now(), modified: +n.modified || Date.now(), pinned: !!n.pinned }); });
+    (await store.all()).forEach(n => { if (n && typeof n.id === 'string' && typeof n.body === 'string') S.notes.set(n.id, norm(n)); });
   } catch (e) { toast('Storage problem: notes may not be saved'); }
+  // recover anything the main database lost or is behind on, from the safety copy; and make sure every note has one
+  try {
+    const rec = [];
+    mirrorAll().forEach(m => { const x = norm(m), have = S.notes.get(x.id); if (!have || x.modified > have.modified) { S.notes.set(x.id, x); rec.push(x); } });
+    if (rec.length) { store.many(rec); toast(`Recovered ${rec.length} note${rec.length === 1 ? '' : 's'} from the safety copy`); }
+    S.notes.forEach(n => { try { if (localStorage.getItem(MK + n.id) == null) mirrorPut(n); } catch {} });
+  } catch {}
   if (!idb) { try { localStorage.setItem('_t', '1'); localStorage.removeItem('_t'); } catch { toast('Preview only: notes are not saved here. Install from the Home Screen to keep them.'); } }
   refreshList(); updateBackupDot(); renderMeta();
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch {}
