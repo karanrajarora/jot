@@ -289,7 +289,7 @@ const DAY = 864e5;
 
 /* ---------------------------------------------------------------- prefs */
 const PK = 'jot.prefs.v1';
-const APP_VERSION = '6';
+const APP_VERSION = '7';
 const stored = (() => { try { return JSON.parse(localStorage.getItem(PK) || '{}'); } catch { return {}; } })();
 if (stored.v !== 2) { stored.resume = 0; stored.v = 2; } // v2: a fresh note every time you come back (old default was 1 min)
 const prefs = Object.assign({ sort: 'modified', resume: 0, size: 17, lastBackup: 0, tipOff: false, v: 2 }, stored);
@@ -695,6 +695,18 @@ document.addEventListener('touchend', e => {
 }, { passive: true });
 
 // "fresh note when I come back": every time the app is hidden (swipe home / app switcher) and shown again
+// iOS only raises the keyboard from a touch, so besides focus() we arm a one-shot: the first tap anywhere opens it
+let kbArmed = false;
+function armKb() { kbArmed = true; }
+function kbNow(e) {
+  if (!kbArmed) return; kbArmed = false;
+  const t = e.target;
+  if (t && t.closest && t.closest('#ed,button,input,select,textarea,a,.row,[role=button]')) return;
+  if (document.activeElement === ed) ed.blur();
+  ed.focus();
+}
+document.addEventListener('touchend', kbNow, true);
+document.addEventListener('click', kbNow, true);
 let hiddenAt = 0, busyUntil = 0; // busyUntil: don't reset while a file picker / share sheet is open
 const goHidden = () => { if (!hiddenAt) hiddenAt = Date.now(); flush(); };
 function comeBack() {
@@ -704,7 +716,7 @@ function comeBack() {
   closeMenu(); closeDrawer(); closeSheet();
   if (!$('#cs').hidden) $('#csNo').click();
   $('#q').value = ''; S.q = ''; $('#searchBox').classList.remove('has');
-  fresh(true);
+  fresh(true); armKb();
 }
 document.addEventListener('visibilitychange', () => { document.hidden ? goHidden() : comeBack(); });
 addEventListener('pagehide', goHidden);
@@ -734,7 +746,7 @@ const clock = () => { $('#fclock').textContent = new Date().toLocaleTimeString([
   const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   $('#tip').hidden = standalone || !ios || prefs.tipOff;
-  show(blank(), true); // fresh note immediately, even before storage has loaded
+  show(blank(), true); armKb(); // fresh note immediately, even before storage has loaded
   try {
     (await store.all()).forEach(n => { if (n && typeof n.id === 'string' && typeof n.body === 'string') S.notes.set(n.id, { id: n.id, body: n.body, created: +n.created || Date.now(), modified: +n.modified || Date.now(), pinned: !!n.pinned }); });
   } catch (e) { toast('Storage problem: notes may not be saved'); }
