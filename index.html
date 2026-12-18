@@ -12,8 +12,8 @@
 <meta name="apple-mobile-web-app-title" content="Jot">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon-v8.png">
+<link rel="icon" type="image/png" href="icon-192-v8.png">
 <script>document.documentElement.classList.toggle('framed', innerWidth >= 520);</script>
 <style>
 :root{
@@ -208,7 +208,7 @@ button.cell:active{background:var(--card2)}
       </header>
       <div id="tip" hidden><span>To keep your notes permanently on this iPhone, tap <b>Share → Add to Home Screen</b> and open Jot only from that icon.</span><button class="x" id="tipX" aria-label="Dismiss">&times;</button></div>
       <div class="stamp" id="stamp"></div>
-      <textarea id="ed" placeholder="Start typing…" autocapitalize="sentences" autocorrect="on" spellcheck="true" aria-label="Note"></textarea>
+      <textarea id="ed" autofocus placeholder="Start typing…" autocapitalize="sentences" autocorrect="on" spellcheck="true" aria-label="Note"></textarea>
       <footer class="tool">
         <button class="ibtn" id="btnTrash" aria-label="Delete note">
           <svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/></svg>
@@ -289,7 +289,7 @@ const DAY = 864e5;
 
 /* ---------------------------------------------------------------- prefs */
 const PK = 'jot.prefs.v1';
-const APP_VERSION = '7';
+const APP_VERSION = '8';
 const stored = (() => { try { return JSON.parse(localStorage.getItem(PK) || '{}'); } catch { return {}; } })();
 if (stored.v !== 2) { stored.resume = 0; stored.v = 2; } // v2: a fresh note every time you come back (old default was 1 min)
 const prefs = Object.assign({ sort: 'modified', resume: 0, size: 17, lastBackup: 0, tipOff: false, v: 2 }, stored);
@@ -705,6 +705,10 @@ function kbNow(e) {
   if (document.activeElement === ed) ed.blur();
   ed.focus();
 }
+function tryFocus() { if (kbArmed && !app.classList.contains('open') && document.activeElement !== ed) { try { ed.focus({ preventScroll: true }); } catch {} } }
+[0, 60, 200, 500].forEach(t => setTimeout(tryFocus, t));
+addEventListener('load', tryFocus); addEventListener('focus', tryFocus); addEventListener('pageshow', tryFocus);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) [0, 60, 200, 500].forEach(t => setTimeout(tryFocus, t)); });
 document.addEventListener('touchend', kbNow, true);
 document.addEventListener('click', kbNow, true);
 let hiddenAt = 0, busyUntil = 0; // busyUntil: don't reset while a file picker / share sheet is open
