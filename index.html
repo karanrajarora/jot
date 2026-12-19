@@ -12,8 +12,8 @@
 <meta name="apple-mobile-web-app-title" content="Jot">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" id="appIcon" href="apple-touch-icon-v14.png">
-<link rel="icon" type="image/png" id="favIcon" href="icon-192-v14.png">
+<link rel="apple-touch-icon" id="appIcon" href="apple-touch-icon-v15.png">
+<link rel="icon" type="image/png" id="favIcon" href="icon-192-v15.png">
 <script>document.documentElement.classList.toggle('framed', innerWidth >= 520);</script>
 <style>
 :root{
@@ -350,7 +350,7 @@ const DAY = 864e5;
 
 /* ---------------------------------------------------------------- prefs */
 const PK = 'jot.prefs.v1';
-const APP_VERSION = '14';
+const APP_VERSION = '15';
 const stored = (() => { try { return JSON.parse(localStorage.getItem(PK) || '{}'); } catch { return {}; } })();
 if (stored.v !== 2) { stored.resume = 0; stored.v = 2; } // v2: a fresh note every time you come back (old default was 1 min)
 const prefs = Object.assign({ sort: 'modified', resume: 0, size: 17, lastBackup: 0, tipOff: false, v: 2, theme: 'blue', tint: 'on', grid: 'on' }, stored);
