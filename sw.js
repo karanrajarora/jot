@@ -1,7 +1,7 @@
 // Jot service worker: caches the app shell so it opens instantly and works offline.
 // Notes are NOT handled here; they live in IndexedDB on the device.
-const CACHE = 'jot-v18';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192-v18.png', './icon-512-v18.png', './apple-touch-icon-v18.png'];
+const CACHE = 'jot-v19';
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192-v19.png', './icon-512-v19.png', './apple-touch-icon-v19.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
